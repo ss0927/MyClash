@@ -1,4 +1,6 @@
 # Emby 自定义直连规则
+# 适用客户端/内核：MyClash（Mihomo / Clash.Meta）
+# 规则格式：Mihomo YAML（payload 规则集）
 # 只在这里添加或删除域名；每条规则后面的 # 是服务备注，不参与匹配。
 # DOMAIN：只匹配指定域名；DOMAIN-SUFFIX：匹配该域名及其所有子域名。
 # 当前全部使用 DOMAIN 精确匹配，避免意外扩大直连范围。
