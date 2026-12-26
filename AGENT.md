@@ -867,10 +867,10 @@ Start-Process -FilePath "<python.exe>" -ArgumentList '-m','http.server','8765','
 
 2026-12-03 用户明确纠正，判「死代码」时**不能只做 JS 引用搜索**：`serviceConfigs` 是给 Bettbox 读的数据契约，部分字段只在图形化界面里被消费。
 
-- ⚠️ **策略组图标只认 `serviceConfigs` 里的 `icon` 字段**：只有在 `serviceConfigs`（含展开进来的 `regionServiceConfigs` 地区组条目）里定义了 `icon`，Bettbox 的图形化界面才会显示该策略组的图标。`createNodeGroup` 用 `regionDefinitions` 的 `icon` 生成的组对象、以及 `regionDefinitions` 自身的 `icon`，都不负责 GUI 显示。因此 `regionServiceConfigs` 的 `icon: region.icon` 即使没有 JS 代码读取，也**不是死代码，禁止删除**。
-- **页面层级由 `Compatible_With_Bettbox.policyGroupOptions` 决定**：该数组来自 `serviceConfigs.map((svc) => svc.name)`。只有列在其中的策略组会显示在**二级页面**；没有列进去的策略组一律显示在**三级页面**。新增/删除策略组时要同步考虑它应该出现在哪一层。
-- 对照（本次确属死代码、已删除）：`regionServiceConfigs.baseOption` 无任何读取点——地区组由 `buildNodeGroups → createNodeGroup` 独立构建并直接使用 `selectBaseOption`，且这些条目会被 `serviceConfigs.filter((svc) => !svc.isRegionGroup)` 排除，到不了消费 `svc.baseOption` 的分流组循环。
-- **concord 版例外（2026-12-14，用户要求）**：`concordScript.js` / `concordScriptLite.js` 已移除 Bettbox 适配——不再声明 `Compatible_With_Bettbox` / `policyGroupOptions` / `regionServiceConfigs`，`serviceConfigs` 只保留基础组与分流组，`buildFunctionalGroups` 直接遍历 `serviceConfigs`；`ruleOptionsEnable` 及所有分支逻辑保持不变。本节第 1、2 条只约束 mihomo 版（`mihomoScriptLite.js` / `mihomoScript.js`），不要把上述字段加回 concord 版。
+- ⚠️ **策略组图标只认 `serviceConfigs` 里的 `icon` 字段**：只有在 `serviceConfigs`（含展开进来的 `nodeServiceConfigs` 节点策略组条目）里定义了 `icon`，Bettbox 的图形化界面才会显示该策略组的图标。`createNodeGroup` 用 `nodeGroupDefinitions` 的 `icon` 生成的组对象、以及 `nodeGroupDefinitions` 自身的 `icon`，都不负责 GUI 显示。因此 `nodeServiceConfigs` 里的 `icon` 字段即使没有 JS 代码读取，也**不是死代码，禁止删除**。
+- **页面层级由 `Compatible_With_Bettbox.policyGroupOptions` 决定**：该数组来自 `serviceConfigs.map((svc) => svc.name)`；`nodeServiceConfigs` 除地区组外还登记了低倍率 / 高倍率 / 家宽节点策略组（开关名直接用节点组名称：`低倍率节点` / `高倍率节点` / `家宽节点`），使这些开关与地区组一起显示在 Bettbox 的策略组页面，并紧随地区开关之后。只有列在其中的策略组会显示在**二级页面**；没有列进去的策略组一律显示在**三级页面**。新增/删除策略组时要同步考虑它应该出现在哪一层。
+- 对照（本次确属死代码、已删除）：`nodeServiceConfigs` 的 `baseOption` 无任何读取点——节点策略组由 `buildNodeGroups → createNodeGroup` 独立构建并直接使用 `selectBaseOption`，且这些条目会被 `serviceConfigs.filter((svc) => !svc.isNodeGroup)` 排除，到不了消费 `svc.baseOption` 的分流组循环。
+- **concord 版例外（2026-12-14，用户要求）**：`concordScript.js` / `concordScriptLite.js` 已移除 Bettbox 适配——不再声明 `Compatible_With_Bettbox` / `policyGroupOptions` / `nodeServiceConfigs`，`serviceConfigs` 只保留基础组与分流组，`buildFunctionalGroups` 直接遍历 `serviceConfigs`；`ruleOptionsEnable` 及所有分支逻辑保持不变。本节第 1、2 条只约束 mihomo 版（`mihomoScriptLite.js` / `mihomoScript.js`），不要把上述字段加回 concord 版。
 
 ---
 
@@ -884,9 +884,9 @@ Start-Process -FilePath "<python.exe>" -ArgumentList '-m','http.server','8765','
   - 单个对象、数组、名称列表都用 proxy：`proxy`、`filteredProxies`、`customProxies`、`mappedProxies`、`proxyNames`、`allProxyNames`、`customProxyList`。
   - 只存名称字符串的变量必须带 `Name(s)`：`otherProxyNames`、`proxyNamesByNodeGroup`、`customProxyNames`，不要叫 `otherProxies` 之类。
   - 不要用 `node` 表示一般代理条目（也避免与 Node.js 混淆）；`node` 只保留在「节点组」语境里。
-- **`NodeGroup`：节点归类组（地区/倍率/家宽/其他等由节点名匹配出的策略组概念）**
-  - 统一使用 `nodeGroup` / `NodeGroup` 限定：`createNodeGroup`、`buildNodeGroups`、`generatedNodeGroups`、`allNodeGroupDefinitions`、`rateNodeGroupDefinitions`、`homeNodeGroupDefinitions`、`matchedNodeGroups`、`nodeGroupMatchCache`、`nodeGroupDef`、`customNodeGroup`、`selectNodeGroupNames`。
-  - 地区定义 `regionDefinitions`、`regionServiceConfigs`、`isRegionProxy` 等保留 `region`，它们确实只指国家/地区。
+- **`NodeGroup`：节点策略组（地区/倍率/家宽/其他等由节点名匹配出的策略组概念）**
+  - 统一使用 `nodeGroup` / `NodeGroup` 限定：`createNodeGroup`、`buildNodeGroups`、`generatedNodeGroups`、`nodeGroupDefinitions`、`matchedNodeGroups`、`nodeGroupMatchCache`、`nodeGroupDef`、`customNodeGroup`、`selectNodeGroupNames`。
+  - 地区条目通过 `type: 'region'` 区分，`isRegionProxy` 等保留 `region`，它们确实只指国家/地区；节点策略组统一配置用 `nodeGroupDefinitions`、`nodeServiceConfigs`、`isNodeGroup`。
 - **`functional`：分流功能组与分流规则（`buildFunctionalGroups` 的产物）**
   - 统一使用 `functional` 关键字：`buildFunctionalGroups`、`functionalGroups`、`functionalRules`、`functionalIpRules`、`functionalGroupProxies`。
   - 不要混用 `serviceGroups` / `serviceRules` 等新命名；`service` 仅保留在原有配置契约名 `serviceConfigs`（Bettbox GUI 读取的数据契约，禁止随意改名）与 `serviceGroupConfigs`（从 `serviceConfigs` 过滤出的分流组配置）中。
